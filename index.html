@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova X1 launch dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Nova X1 launch dashboard</h1>
+    <p class="sub">30 YouTube videos, first 30 days after each upload. Made-up teaching data.</p>
+    <div class="tiles" id="tiles"></div>
+    <nav id="tabs">
+      <button data-tab="marketing" class="on">Marketing</button>
+      <button data-tab="comments">Comments</button>
+      <button data-tab="network">Network</button>
+      <button data-tab="plan">Plan</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="marketing" class="tab on">
+  <div class="card">
+    <div class="cardhead">
+      <h2>Compare topics and formats</h2>
+      <label>Measure
+        <select id="cmpMetric"></select>
+      </label>
+    </div>
+    <p class="note" id="cmpNote"></p>
+    <div class="two">
+      <div><h3>By topic</h3><div class="chartbox short"><canvas id="cTopic"></canvas></div></div>
+      <div><h3>By format</h3><div class="chartbox short"><canvas id="cFormat"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardhead">
+      <h2>Videos</h2>
+      <div class="filters">
+        <label>Topic <select id="fTopic"></select></label>
+        <label>Format <select id="fFormat"></select></label>
+        <label>Ads <select id="fPaid"><option value="">All</option><option>Paid</option><option>Organic only</option></select></label>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>Paid videos: cost per sale vs revenue per ₹1</h3>
+        <p class="note">Top left is best. Dot size = ad spend. Dashed lines = campaign average.</p>
+        <div class="chartbox"><canvas id="cPaid"></canvas></div>
+      </div>
+      <div>
+        <h3>Views vs cost per sale</h3>
+        <p class="note">More views does not reliably mean cheaper sales.</p>
+        <div class="chartbox"><canvas id="cViews"></canvas></div>
+      </div>
+    </div>
+    <h3>Video table <span class="note">(click a column to sort, N/A = no ads)</span></h3>
+    <div class="tablewrap"><table id="tVideos"></table></div>
+  </div>
+</section>
+
+<section id="comments" class="tab">
+  <div class="card">
+    <h2>How commenters feel (VADER)</h2>
+    <p class="note">Method from class: NLTK VADER scores each full comment. Compound score 0.05 or more = positive, -0.05 or less = negative, in between = neutral.</p>
+    <div class="tiles small" id="vaderTiles"></div>
+    <div class="two">
+      <div><h3>By topic</h3><div class="chartbox short"><canvas id="cSentTopic"></canvas></div></div>
+      <div><h3>By format</h3><div class="chartbox short"><canvas id="cSentFormat"></canvas></div></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h2>Check: VADER vs 100 hand labels</h2>
+      <p class="note">VADER agreed with hand labels on <b id="agree"></b>. It reads polite words such as "please", "better" and "fix" as positive, so complaints like "I expected better battery life" score positive.</p>
+      <div class="tablewrap"><table id="tCheck"></table></div>
+    </div>
+    <div class="card">
+      <h2>Themes found by LDA</h2>
+      <p class="note">LDA on 1 to 3 word phrases, with comments pooled by video. Each theme's top phrases and the video topic most of its comments come from.</p>
+      <div class="tablewrap"><table id="tLda"></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Bag-of-words: top words in each VADER group</h2>
+    <div class="three">
+      <div><h3>Positive</h3><div class="chartbox"><canvas id="cBowP"></canvas></div></div>
+      <div><h3>Neutral</h3><div class="chartbox"><canvas id="cBowU"></canvas></div></div>
+      <div><h3>Negative</h3><div class="chartbox"><canvas id="cBowN"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead">
+      <h2>Features people praise and criticise</h2>
+      <label>Topic <select id="fFeatTopic"></select></label>
+    </div>
+    <p class="note">Net score = % positive minus % negative, using VADER labels.</p>
+    <div class="chartbox tall"><canvas id="cFeat"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Buying interest</h2>
+    <p class="note">Comments ending "I am considering an upgrade", split by VADER sentiment: ready (positive), undecided (neutral), at risk (negative).</p>
+    <div class="chartbox short"><canvas id="cBuy"></canvas></div>
+  </div>
+</section>
+
+<section id="network" class="tab">
+  <div class="card">
+    <div class="cardhead">
+      <h2>Reply network</h2>
+      <label>Highlight group <select id="fGroup"></select></label>
+    </div>
+    <p class="note">Each dot is a user; lines are replies. Coloured by Louvain group. Dot size = replies sent and received. Hover a dot for details. Users in small pairs or alone are not drawn.</p>
+    <div class="netwrap"><canvas id="net"></canvas><div id="tip" class="tip"></div></div>
+    <div class="legend" id="netLegend"></div>
+  </div>
+  <div class="card">
+    <h2>Group profiles</h2>
+    <div class="tablewrap"><table id="tProfiles"></table></div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>Most connected users</h2><div class="tablewrap"><table id="tTopUsers"></table></div></div>
+    <div class="card"><h2>Network facts and stability</h2>
+      <div class="tablewrap"><table id="tNet"></table></div>
+      <h3>Louvain at three settings (5 seeds each)</h3>
+      <div class="tablewrap"><table id="tLouvain"></table></div>
+      <p class="note">Match = adjusted Rand index against the seed-42 run (1 = identical groups).</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Share of each video's comments by group (%)</h2>
+    <div class="tablewrap"><table id="tHeat" class="heat"></table></div>
+  </div>
+</section>
+
+<section id="plan" class="tab">
+  <div class="card">
+    <h2>Budget: ₹5,00,000</h2>
+    <div class="two">
+      <div class="chartbox"><canvas id="cBudget"></canvas></div>
+      <div class="tablewrap"><table id="tBudget"></table></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>KPIs to track</h2><div class="tablewrap"><table id="tKpis"></table></div></div>
+    <div class="card"><h2>User types by group</h2><div class="tablewrap"><table id="tTypes"></table></div>
+      <p class="note">Dissatisfied: half or more comments negative. Potential buyer: considering an upgrade. Advocate: 60%+ positive and in the most connected quarter.</p></div>
+  </div>
+  <div class="card"><h2>Two A/B tests</h2><div class="tablewrap"><table id="tAB"></table></div></div>
+</section>
+
+</main>
+<footer class="wrap note">Built from Nova_X1_code.ipynb outputs. Revenue is gross attributed sales, not profit. Links between measures are associations, not proof of cause.</footer>
+
+<script src="chart.umd.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
